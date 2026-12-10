@@ -129,6 +129,35 @@ describe('GET /api/events/search', () => {
     expect(res.status).toBe(200);
     expect(res.body.events.every((e: { ticketPrice: number }) => e.ticketPrice >= 100 && e.ticketPrice <= 300)).toBe(true);
   });
+
+  it('filters by venue (partial match)', async () => {
+    const res = await request(app)
+      .get('/api/events/search?venue=Blue')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.events.length).toBe(1);
+    expect(res.body.events[0].venue).toMatch(/Blue/i);
+  });
+
+  it('filters by date range', async () => {
+    const future = new Date();
+    future.setDate(future.getDate() + 5);
+    const dateFrom = new Date();
+    dateFrom.setDate(dateFrom.getDate() + 1);
+    const dateTo = new Date();
+    dateTo.setDate(dateTo.getDate() + 10);
+
+    const res = await request(app)
+      .get(`/api/events/search?dateFrom=${dateFrom.toISOString()}&dateTo=${dateTo.toISOString()}`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(200);
+    // All returned events must be within the date range
+    res.body.events.forEach((e: { dateTime: string }) => {
+      const dt = new Date(e.dateTime);
+      expect(dt >= dateFrom).toBe(true);
+      expect(dt <= dateTo).toBe(true);
+    });
+  });
 });
 
 describe('PUT /api/events/:id', () => {

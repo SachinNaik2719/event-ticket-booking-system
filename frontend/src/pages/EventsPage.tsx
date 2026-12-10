@@ -10,7 +10,10 @@ export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchName, setSearchName] = useState('');
+  const [venue, setVenue] = useState('');
   const [category, setCategory] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -18,11 +21,14 @@ export default function EventsPage() {
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const hasFilters = searchName || category !== 'all' || priceMin || priceMax;
+      const hasFilters = searchName || venue || category !== 'all' || dateFrom || dateTo || priceMin || priceMax;
       if (hasFilters) {
         const params: Record<string, string> = {};
         if (searchName) params.name = searchName;
+        if (venue) params.venue = venue;
         if (category !== 'all') params.category = category;
+        if (dateFrom) params.dateFrom = dateFrom;
+        if (dateTo) params.dateTo = dateTo;
         if (priceMin) params.priceMin = priceMin;
         if (priceMax) params.priceMax = priceMax;
         setEvents(await searchEvents(params));
@@ -34,7 +40,7 @@ export default function EventsPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchName, category, priceMin, priceMax]);
+  }, [searchName, venue, category, dateFrom, dateTo, priceMin, priceMax]);
 
   useEffect(() => {
     fetchEvents();
@@ -42,7 +48,10 @@ export default function EventsPage() {
 
   function clearFilters() {
     setSearchName('');
+    setVenue('');
     setCategory('all');
+    setDateFrom('');
+    setDateTo('');
     setPriceMin('');
     setPriceMax('');
   }
@@ -78,6 +87,19 @@ export default function EventsPage() {
 
         {showFilters && (
           <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4">
+            {/* Venue */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Venue</label>
+              <input
+                type="text"
+                placeholder="e.g. Madison Square"
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                className="w-44 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            {/* Category */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Category</label>
               <div className="flex gap-2 flex-wrap">
@@ -96,6 +118,30 @@ export default function EventsPage() {
                 ))}
               </div>
             </div>
+
+            {/* Date range */}
+            <div className="flex items-end gap-2">
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">From Date</label>
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="border border-gray-200 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">To Date</label>
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="border border-gray-200 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            {/* Price range */}
             <div className="flex items-end gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1">Min Price ($)</label>
