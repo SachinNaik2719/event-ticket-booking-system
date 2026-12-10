@@ -2,10 +2,24 @@
 
 A full-stack event ticket booking application built with **Node.js/TypeScript**, **Express**, **Prisma + SQLite**, **React**, and **Tailwind CSS**.
 
+## 🔗 Live Links
+
+| | Link |
+|---|---|
+| 🌐 **Live App (Frontend)** | https://event-ticket-booking-system-sable-six.vercel.app |
+| ⚙️ **Backend API (Render)** | https://event-ticket-booking-backend-6kaj.onrender.com |
+| 📦 **GitHub Repository** | https://github.com/SachinNaik2719/event-ticket-booking-system |
+| ✅ **CI/CD Pipeline** | https://github.com/SachinNaik2719/event-ticket-booking-system/actions |
+
+> **Demo credentials:**
+> - Admin: `admin@events.com` / `Admin@123`
+> - User: `user@events.com` / `User@123`
+
 ---
 
 ## Table of Contents
 
+- [Live Links](#-live-links)
 - [Project Overview](#project-overview)
 - [Tech Stack](#tech-stack)
 - [Screenshots](#screenshots)
