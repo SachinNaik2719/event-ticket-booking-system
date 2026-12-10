@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const prisma = new PrismaClient({
-  datasources: { db: { url: process.env.DATABASE_URL ?? 'file:./prisma/test.db' } },
+  datasources: { db: { url: process.env.DATABASE_URL ?? 'file:./test.db' } },
 });
 
 export async function cleanDatabase() {

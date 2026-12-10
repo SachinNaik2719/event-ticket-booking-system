@@ -8,6 +8,7 @@ A full-stack event ticket booking application built with **Node.js/TypeScript**,
 
 - [Project Overview](#project-overview)
 - [Tech Stack](#tech-stack)
+- [Screenshots](#screenshots)
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Backend Setup](#backend-setup)
@@ -30,13 +31,32 @@ EventHub lets users browse, search, and book tickets for upcoming events (concer
 
 | Layer | Technology |
 |---|---|
-| Backend | Node.js 24, TypeScript 5, Express 4 |
+| Backend | Node.js 24, TypeScript 5, Express 5 |
 | Database | SQLite (via Prisma 5 ORM) |
 | Auth | JWT (jsonwebtoken) + bcryptjs |
 | Testing | Jest + Supertest + ts-jest |
 | Frontend | React 19, Vite 6, TypeScript 5 |
 | Styling | Tailwind CSS 4 |
 | Icons | Lucide React |
+
+---
+
+## Screenshots
+
+### Login Page
+![Login Page](screenshots/01-login.png)
+
+### Upcoming Events Dashboard
+![Events Page](screenshots/02-events.png)
+
+### My Bookings
+![My Bookings](screenshots/03-my-bookings.png)
+
+### Admin Panel
+![Admin Panel](screenshots/04-admin-panel.png)
+
+### Booking Flow
+![Booking Flow](screenshots/05-booking.png)
 
 ---
 
@@ -54,9 +74,6 @@ EventHub lets users browse, search, and book tickets for upcoming events (concer
 cd backend
 npm install
 
-# Copy environment file
-cp .env.example .env   # or create .env manually (see below)
-
 # Run database migrations
 npx prisma migrate deploy
 
@@ -64,12 +81,12 @@ npx prisma migrate deploy
 npx ts-node prisma/seed.ts
 
 # Start the development server
-npm run dev
+npx ts-node-dev --respawn --transpile-only src/server.ts
 ```
 
-**`.env` file:**
+**Create a `.env` file inside the `backend/` folder:**
 ```
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="file:./dev.db"
 JWT_SECRET="your-secret-key-here"
 JWT_EXPIRES_IN="7d"
 PORT=5000
@@ -90,7 +107,9 @@ npm install
 npm run dev
 ```
 
-The frontend runs on **http://localhost:5173** and proxies API calls to `http://localhost:5000`.
+The frontend runs on **http://localhost:5173** and proxies all API calls to `http://localhost:5000`.
+
+> **Note:** Start the backend first before opening the frontend in the browser.
 
 ---
 
@@ -106,11 +125,11 @@ The frontend runs on **http://localhost:5173** and proxies API calls to `http://
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/events` | Required | List all upcoming events |
-| GET | `/api/events/search` | Required | Search by name, venue, category, date, price |
-| POST | `/api/events` | Admin | Create a new event |
-| PUT | `/api/events/:id` | Admin | Update an event |
-| DELETE | `/api/events/:id` | Admin | Delete an event |
-| POST | `/api/events/:id/add-seats` | Admin | Add seats to an event |
+| GET | `/api/events/search` | Required | Search by name, venue, category, date range, price range |
+| POST | `/api/events` | Admin only | Create a new event |
+| PUT | `/api/events/:id` | Admin only | Update an event |
+| DELETE | `/api/events/:id` | Admin only | Delete an event |
+| POST | `/api/events/:id/add-seats` | Admin only | Add seats to an event |
 
 ### Bookings
 | Method | Path | Auth | Description |
@@ -123,12 +142,12 @@ The frontend runs on **http://localhost:5173** and proxies API calls to `http://
 
 ## Business Rules
 
-- **Unique event codes**: No two events may share an event code.
-- **Ticket count**: Must be a whole number ≥ 1 and ≤ seats available.
-- **No past events**: Cannot book tickets for events that have already started.
-- **Booking record**: Stores user, event, ticket count, total price (locked at booking time), and status.
-- **Cancellation**: Only the booking owner can cancel, only before the event starts, and only once.
-- **Seat atomicity**: Seat decrements and booking creation happen in a single database transaction.
+- **Unique event codes**: No two events may share an event code. Adding or updating with a duplicate code is rejected with a clear error.
+- **Ticket count**: Must be a whole number ≥ 1 and ≤ seats available. Invalid requests are rejected and seats remain unchanged.
+- **No past events**: Cannot book tickets for events whose date and time have already passed.
+- **Booking record**: Stores user, event, ticket count, total price (locked at booking time), booking datetime, and status (confirmed/cancelled).
+- **Cancellation**: Only the booking owner can cancel, only before the event starts, and only once. Seats are restored on cancellation.
+- **Seat atomicity**: Seat decrements and booking creation happen in a single database transaction preventing race conditions.
 
 ---
 
@@ -146,7 +165,7 @@ npm run test:coverage  # run with coverage report
 
 ```
 Test Suites: 3 passed, 3 total
-Tests:       38 passed, 38 total
+Tests:       40 passed, 40 total
 
 Coverage:
 File               | % Stmts | % Branch | % Funcs | % Lines
@@ -158,10 +177,11 @@ All files          |   90.07 |    74.56 |     100 |   90.07
  src/routes        |     100 |      100 |     100 |     100
 ```
 
-Test coverage areas:
+### Test Coverage Areas
+
 - **Auth (8 tests):** Registration validation, duplicate email rejection, login with correct/wrong credentials.
-- **Events (15 tests):** Admin-only creation, duplicate event code rejection, invalid category validation, upcoming-events filter, search by name/category/price, update with duplicate code guard, delete, add-seats, role enforcement.
-- **Bookings (15 tests):** Booking with seat decrement, overselling rejection, past event rejection, total price calculation, user isolation on `GET /me`, cancel with seat restore, double-cancel prevention, ownership enforcement, post-event cancel prevention.
+- **Events (17 tests):** Admin-only creation, duplicate event code rejection, invalid category validation, upcoming-events filter, search by name/category/price/venue/date range, update with duplicate code guard, delete, add-seats, role enforcement.
+- **Bookings (15 tests):** Booking with seat decrement, overselling rejection, past event rejection, total price calculation, user isolation on GET /me, cancel with seat restore, double-cancel prevention, ownership enforcement, post-event cancel prevention.
 
 ---
 

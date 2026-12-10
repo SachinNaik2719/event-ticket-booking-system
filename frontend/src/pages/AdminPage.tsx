@@ -85,8 +85,15 @@ export default function AdminPage() {
       setShowForm(false);
       fetchEvents();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Operation failed';
-      toast.error(msg);
+      // Show a friendly message for known error codes
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 409) {
+        toast.error('An event with this code already exists.');
+      } else if (status === 403) {
+        toast.error('Admin access required.');
+      } else {
+        toast.error('Operation failed. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
